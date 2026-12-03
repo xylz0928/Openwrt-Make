@@ -182,6 +182,7 @@ git clone https://github.com/rufengsuixing/luci-app-onliner.git package/luci-app
 rm -rf ./feeds/luci/applications/luci-app-pushbot
 # Add PushBot
 git clone https://github.com/zzsj0928/luci-app-pushbot package/luci-app-pushbot
+# git clone https://github.com/zzsj0928/pushbot-bark-crypto package/pushbot-bark-crypto   # 可选：Bark 加密组件，需要加密编译时取消本行注释
 git clone https://github.com/brvphoenix/wrtbwmon package/wrtbwmon
 
 # Add Hello World VSSR
