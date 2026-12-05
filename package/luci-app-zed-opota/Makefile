@@ -18,7 +18,7 @@ LUCI_DEPENDS:=+luci-base +curl +jsonfilter
 # 装/升级后必须让 uWSGI 各 worker 重建内存菜单树：
 # dispatcher 里 `tree ??= build_pagetree()` —— 菜单树只在每个 worker 的首次请求
 # 时构建、永不失效；若在 apk del→add 间隙或旧树存续期收到请求，新端点会命中
-# 陈旧树返回 404（实机踩坑：space/log 均 404）。重启 uwsgi + 清索引缓存根治。
+# 陈旧树返回 404（space/log 端点均 404）。重启 uwsgi + 清索引缓存根治。
 # 镜像构建期（IPKG_INSTROOT）跳过。
 define Package/$(PKG_NAME)/postinst
 #!/bin/sh

@@ -28,7 +28,7 @@
 ├── config/                  # 各构建线的 .config（含插件选择、分区、OTA 插件选中）
 ├── diy-batch1/              # feeds update 之前执行的 DIY 脚本
 ├── diy-batch2/              # feeds install 之后执行的 DIY 脚本（主题/插件挂载、盖章）
-├── package/luci-app-zed-opota/  # OTA 插件源（shell 助手 + ucode 控制器 + JS 前端 + menu.d）
+├── package/luci-app-zed-opota/  # OTA 插件源（shell 脚本 + ucode 控制器 + JS 前端 + menu.d）
 ├── last_build.txt           # OTA 固定版本文件（由 Actions 写回，浏览器与后端直读，零 api）
 └── AllinOneBatch/           # 本地一键编译脚本
 ```
@@ -98,7 +98,7 @@ NAS 校验:   https://my.static.com/files/LEDE-x64.img.gz.sha256sums
 |---|---|---|---|---|
 | `build-openwrt-x86-opofficial.yml` | openwrt/openwrt @ master | `MakeMenu.x86-official.config` | 手动/事件/周五 11:10 UTC | 产线 1 |
 | `build-openwrt-x86.yml` | coolsnowwolf/lede @ master | `MakeMenu.x86.config` | 手动/事件/周五 14:10 UTC | 产线 3 |
-| `build-openwrt-mt7981-24.10-6.6.yaml` | padavanonly immortalwrt-mt798x | `MakeMenu.mt7981.24.10.6.6.config` | 手动/事件/周五 14:00 UTC | 产线 2（双机） |
+| `build-openwrt-mt7981-24.10-6.6.yaml` | padavanonly immortalwrt-mt798x | `MakeMenu.mt7981.24.10.6.6.config` | 手动/事件/周五 14:00 UTC | 产线 2（双型号） |
 | `build-openwrt-mt7981-24.10-6.6-withClash.yaml` | 同上 | `…withClash.config` | 手动/事件 | OpenClash 旁支（定时已注释） |
 | `test-rsync-proxy.yml` | — | — | 手动/事件 | rsync/NAS 上传/OTA 写回验证 |
 

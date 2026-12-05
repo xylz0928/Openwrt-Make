@@ -157,20 +157,20 @@ function esc(s) {
 	});
 }
 
-/* ============ 双侧来源检测（2026-10-04 用户需求）============
+/* ============ 双侧来源检测 ============
  * 浏览器侧：前端自身请求的实测结果（GitHub=查询结果；NAS=no-cors 探测）
  * 路由器侧：后端 diag 端点 HEAD 实测（github.com 主站/静态站，零 API 配额）
  * 出问题时用户看这一行即可分辨是"我浏览器的网络"还是"路由器的网络" */
 var diagState = { browser: null, router: null, note: '' };
 var diagSeq = 0;   /* 切源/重置后丢弃迟到的 diag 响应 */
 
-/* 路由器侧不可达且检查已通过 → 收起更新入口并给引导（用户2026-10-04场景） */
+/* 路由器侧不可达且检查已通过 → 收起更新入口并给引导 */
 function routerHintNeeded() {
 	return !!(lastCheck && lastCheck.selected_ok && diagState.router
 		&& diagState.router !== '可达 ✓');
 }
 
-/* 状态区渲染（2026-10-04 用户版式）：本地/线上/所选源 + 双侧可达性 + tag/时间/体积
+/* 状态区渲染：本地/线上/所选源 + 双侧可达性 + tag/时间/体积
    全部并入原有状态区，每项一行，不再单独占位 */
 function renderSources() {
 	var el = $('opota-sources');
@@ -305,7 +305,7 @@ function ghPrefixOf(profile) {
 var cachedProfile = null;
 var selFwFamily = null;   /* x86 固件家族：null=按识别值；手动点击后固定 */
 
-/* ── 刷机倒计时与自动恢复（2026-10-05 用户设计）：
+/* ── 刷机倒计时与自动恢复：
    文案后追加大号倒计时（默认240s），每5s探测后端一次，
    任何HTTP响应（哪怕403会话失效）= 设备已回来 → 自动刷新页面 */
 var FLASH_DEFAULT = 240;
@@ -382,7 +382,7 @@ function ghDiscover(profile) {
 		try { sessionStorage.setItem(ck, JSON.stringify(hit)); } catch (e) {}
 		return hit;
 	});
-	/* 2026-10-04 指令：api.github.com 层删除——前端直读固定文件做浏览器侧检测，
+	/* api.github.com 层移除——前端直读固定文件做浏览器侧检测，
 	   检查/下载交后端（后端同样直读该文件），两侧各自独立可判 */
 }
 
@@ -410,7 +410,7 @@ function lbDiscover(profile) {
 		fetch(LB_URL, ctl ? { signal: ctl.signal, cache: 'no-store' } : { cache: 'no-store' }).then(function(r) {
 			if (!r.ok) {
 				var he = new Error(r.status === 404
-					? '版本文件尚未上线（last_build.txt 需推云后由 Action 首次写入）'
+					? '版本文件尚未上线（last_build.txt 待 Action 首次写入）'
 					: '版本文件读取失败（HTTP ' + r.status + '）');
 				he.short = r.status === 404 ? '版本文件未上线' : ('HTTP ' + r.status);
 				fin(he, true);
@@ -476,8 +476,8 @@ function showModel(d) {
 	}
 }
 
-/* LuCI 管理路径：L.env.admin_path 在部分构建上是 undefined（实机踩坑：
- * 所有端点被拼成相对 URL "undefinedsystem/..." → 404），改用三层推导：
+/* LuCI 管理路径：L.env.admin_path 在部分构建上是 undefined
+ * （所有端点被拼成相对 URL "undefinedsystem/..." → 404），改用三层推导：
  * 1) 字符串型 admin_path 2) 当前页面 pathname 的 "/admin/" 截断（最可靠）
  * 3) 标准字面量兜底 */
 function adminBase() {
@@ -489,7 +489,7 @@ function adminBase() {
 	return '/cgi-bin/luci/admin/';
 }
 
-/* 源显示名（用户命名：Zed-Github / Zed-NAS） */
+/* 源显示名（Zed-Github / Zed-NAS） */
 function srcLabel(s) {
 	return s === 'static' ? 'Zed-NAS' : 'Zed-Github';
 }
@@ -597,7 +597,7 @@ return view.extend({
 			/* 更新操作紧贴版本输出（更靠近检查更新行） */
 			updateRow,
 			srcPick, result,
-			/* 按钮分三行（2026-10-04 用户版式）：
+			/* 按钮分三行：
 			   ①空间检查+清固件缓存 ②Smart+udpxy ③查看日志 */
 			E('div', { 'class': 'opota-btn-row' }, [btnSpace, btnClearFw]),
 			E('div', { 'class': 'opota-btn-row' }, [btnSmart, btnUdpxy]),
@@ -670,7 +670,7 @@ return view.extend({
 		if (s) s.textContent = text || '';
 	},
 
-	/* 结果面板：一律常驻（自动消失已按用户要求彻底取消），
+	/* 结果面板：一律常驻（自动消失已取消），
 	   每次动作开始时 hideResult() 清掉上一条 */
 	showResult: function(msg, cls) {
 		var r = $('opota-result');
@@ -776,7 +776,7 @@ return view.extend({
 		self._lbInfo = null;
 		if (!sel || sel === 'github') {
 			/* pushbot 模式：默认浏览器发起（零路由器配额）；
-			   失败（限流/超时/网络）→ 回退后端 gh_probe 代查（用户指定的回退路径） */
+			   失败（限流/超时/网络）→ 回退后端 gh_probe 代查（回退路径） */
 			var profP = (cachedProfile
 				? Promise.resolve(cachedProfile)
 				: api('progress', null, 10000).then(function(p) {
@@ -795,7 +795,7 @@ return view.extend({
 					var gq = { source: 'github' };
 					if (selFwFamily) gq.fw = selFwFamily;
 					/* 浏览器已读到文件 → tag/size 随请求带回（后端零 curl/零 HEAD 秒回，
-					   根治253实机：后端自取+重试叠满撑爆30s 超时） */
+					   否则后端自取+重试叠满会撑爆30s 超时） */
 					if (info && info.tag) gq.tag = info.tag;
 					if (info && info.size > 0) gq.size = info.size;
 					return api('check', gq, 30000);

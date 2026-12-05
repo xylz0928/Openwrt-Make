@@ -5,7 +5,7 @@
 #
 # 固件源（前台用户单选，默认 Zed-Github，后台不自动切换）：
 #   Zed-Github：GitHub Release，tag=OP_x86_Official_Ryyyy-mm-dd
-#   Zed-NAS：NAS 静态站（static.z.7ze.top:20443，= ZZ-Synology volume7 的 web 根）
+#   Zed-NAS：NAS 静态站（static.z.7ze.top:20443）
 #     版本: /files/build_date_openwrt.txt  (YYYY-MM-DD)
 #     固件: /files/OpenWrt-x64.img.gz
 #     校验: /files/sha256sums （缺失则中止下载，绝不落无校验固件）
@@ -60,19 +60,19 @@ detect_profile() {
 	echo "unsupported"
 }
 
-# x86 固件家族识别（读 DISTRIB_RELEASE 原串，2026-10-04 用户规则）：
-#   LEDE 开头 → lede（如 LEDE 实机的 "LEDE R2026-08-15 by Zed-7nian"）
+# x86 固件家族识别（读 DISTRIB_RELEASE 原串）：
+#   LEDE 开头 → lede（如 "LEDE R2026-08-15 by Zed-7nian"）
 #   其余（如官方线 "R2026-10-03.by.Zed-7nian"）→ official
 # 非 x86 不使用（硬路由按 profile 走）
 fw_family() {
-	# 2026-10-05 三机实测字段对照（判别依据存档）：
+	# 实测字段对照（判别依据存档）：
 	#   官方x86   DISTRIB_DESCRIPTION='OpenWrt R2026-10-03…'      → official
 	#   ImmortalWrt(T7) DISTRIB_DESCRIPTION='OP-ImmortalWRT …'    → 非LEDE桶（标签占位：
 	#     T7 实为 ImmortalWrt 族，但硬路由不参与家族判断、芯片不显示，永不露出）
-	#   LEDE 族实机 DISTRIB_DESCRIPTION='LEDE ' + os-release
+	#   LEDE 族固件 DISTRIB_DESCRIPTION='LEDE ' + os-release
 	#     OPENWRT_RELEASE='LEDE R26.05.20' / PRETTY_NAME='Openwrt-LEDE …' → lede
-	#   ❌ 弃用 ID/ID_LIKE：三机全同（ID_LIKE="lede openwrt" 是血统声明，非发行版身份）
-	#   ❌ DISTRIB_RELEASE 单独不可靠：该 LEDE 实机恰为裸值 '24.10.5'
+	#   ❌ 弃用 ID/ID_LIKE：实测各固件全同（ID_LIKE="lede openwrt" 是血统声明，非发行版身份）
+	#   ❌ DISTRIB_RELEASE 单独不可靠：该 LEDE 固件恰为裸值 '24.10.5'
 	# 判别顺序：DISTRIB_DESCRIPTION 首判 → os-release 三字段次判 → 老形态(RELEASE开头) → official
 	local v
 	v=$(grep -E '^DISTRIB_(DESCRIPTION|RELEASE)=' "$RELEASE_FILE" 2>/dev/null)
@@ -90,7 +90,7 @@ fw_family() {
 # board.json 的 model.name → DISTRIB_TARGET 兜底
 model_name() {
 	local n
-	# x86 系：按【实际运行架构 + 实际启动方式】构造（2026-10-04 用户规则）：
+	# x86 系：按【实际运行架构 + 实际启动方式】构造：
 	#   uname -m → x64/x86；/sys/firmware/efi 存在 = UEFI 启动才带 -EFI
 	#   → x86_x64-EFI / x86_x64 / x86_x86-EFI / x86_x86
 	case "$(uname -m 2>/dev/null)" in
@@ -123,9 +123,9 @@ model_name() {
 	printf '%s' "${n:-unknown}"
 }
 
-# 108M 固件方案校验（360T7 专用，2026-10-04 用户指令）：
+# 108M 固件方案校验（360T7 专用）：
 # ① board id 必须带 108M（qihoo,360t7,108M）
-# ② /proc/mtd 的 ubi 分区必须正好 108MiB = 06c00000（实测两台108M机一致）
+# ② /proc/mtd 的 ubi 分区必须正好 108MiB = 06c00000（实测一致）
 # 任一不符 → 拒绝提供固件，防把108M镜像刷到非108M方案机器上变砖
 MTD_FILE=${OPOTA_MTD_FILE:-/proc/mtd}
 flash_108m_ok() {
@@ -156,7 +156,7 @@ profile_conf() {
 		asset)       echo "immortalwrt-mediatek-filogic-qihoo_360t7_108M-squashfs-sysupgrade.bin" ;;
 		static_img)  echo "https://static.z.7ze.top:20443/files/360-t7-108M.bin" ;;
 		static_ver)  echo "https://static.z.7ze.top:20443/files/build_date_mt798x.txt" ;;
-		# 默认源全型号统一 GitHub（与 x86 设计一致，2026-10-04 用户指令）；
+		# 默认源全型号统一 GitHub（与 x86 设计一致）；
 		# mt7981 日期化 tag 首次产出前，GitHub 探测会失败并提示切 Zed-NAS
 		default_src) echo "github" ;;
 		esac ;;
@@ -203,7 +203,7 @@ fi
 
 mkdir -p "$WORK"
 
-# 带重试的抓取（3 次、间隔 1s）：实机出现过瞬时 DNS 解析失败（rc6），
+# 带重试的抓取（3 次、间隔 1s）：偶发瞬时 DNS 解析失败（rc6），
 # 单次失败会把可达源误判成"不可达"——所有外抓统一走这里
 curl_retry() {
 	local n=1
@@ -267,8 +267,8 @@ local_ver() {
 	return 1
 }
 
-# 固定版本文件（2026-10-04 用户指令：前端与后端【都直接读它】取本固件最后一次
-# 成功编译日期，不再经过任何 api.github.com）：由各 workflow 编译成功后写回
+# 固定版本文件（前端与后端【都直接读它】取本固件最后一次成功编译日期，
+# 不再经过任何 api.github.com）：由各 workflow 编译成功后写回
 LB_URL="https://raw.githubusercontent.com/${REPO}/main/last_build.txt"
 
 # 产品线 → 版本文件行键
@@ -399,7 +399,7 @@ gh_from_tag() {
 	GH_IMG_URL="https://github.com/${REPO}/releases/download/${GH_TAG}/${IMG}"
 	GH_SHA_URL="https://github.com/${REPO}/releases/download/${GH_TAG}/sha256sums"
 	# 第2参=前端(浏览器读文件)带回的体积：给定则直接用，完全省掉 HEAD
-	# （253 实机教训：路由器侧资产 HEAD 慢/超时会撑爆前端30s 等待）
+	# （教训：路由器侧资产 HEAD 慢/超时会撑爆前端30s 等待）
 	case "${2:-}" in
 	''|*[!0-9]*) GH_SIZE=$(remote_size "$GH_IMG_URL")
 		case "$GH_SIZE" in ''|*[!0-9]*) GH_SIZE=0 ;; esac ;;

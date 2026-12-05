@@ -3,7 +3,7 @@
 //
 // luci-app-zed-opota 控制器：薄封装层。
 // 所有 OTA 核心逻辑（检查/空间/下载/校验/刷机/清理）都在
-// /usr/bin/zed-opota（shell），便于 ssh 上直接调试与单元测试；
+// /usr/bin/zed-opota（shell），便于命令行直接调试与单元测试；
 // 本文件只负责 HTTP → 参数净化 → 调脚本 → 原样透传 JSON。
 
 import { popen } from 'fs';
@@ -52,8 +52,8 @@ function size_param() {
 function tag_param() {
 	let t = http.formvalue("tag") ?? "";
 	/* ucode 正确原语：字符串没有 .length/.match 属性（会抛 Reference error
-	   导致 dispatcher 500，2026-10-04 实机踩坑）；且这版 ucode 的 ~ 运算符
-	   会段错误——只用全局 length()/match()（设备实测可用） */
+	   导致 dispatcher 500）；且这版 ucode 的 ~ 运算符
+	   会段错误——只用全局 length()/match()（各环境实测可用） */
 	if (length(t) == 0 || length(t) > 64) return "";
 	return (match(t, /^[A-Za-z0-9._-]+$/) ? t : "");
 }

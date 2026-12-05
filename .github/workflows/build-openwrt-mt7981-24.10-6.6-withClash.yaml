@@ -18,7 +18,7 @@ on:
         description: 'SSH connection to Actions'
         required: false
         default: 'false'
-  # 取消定时启动（2026-10-05 用户指令：仅保留手动/事件触发）
+  # 仅保留手动/事件触发（无定时触发）
   # schedule:
   #   - cron: 0 14 * * 0
 

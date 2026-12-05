@@ -135,8 +135,6 @@ mv package/lucimod/feeds/luci/modules/luci-base/htdocs/luci-static/resources/ico
 # Change default theme
 sed -i 's/bootstrap/argon/g' feeds/luci/collections/luci/Makefile
 
-# Modify default IP
-# sed -i 's/192.168.1.1/192.168.100.1/g' package/base-files/files/bin/config_generate
 # Modify default Hostname
 sed -i 's/ImmortalWrt/Z-ImmortalWrt/g' package/base-files/files/bin/config_generate
 
