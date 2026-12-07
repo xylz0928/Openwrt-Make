@@ -36,6 +36,10 @@ env:
   UPLOAD_WETRANSFER: false
   UPLOAD_RELEASE: true
   TZ: Asia/Shanghai
+  # 源下载防挂起：低速(<1KB/s 持续30s)与单文件总时长(30min)双上限。
+  # download.pl 的 curl 仅带 --connect-timeout，连接建立后对端不再发数据时
+  # 传输会无限阻塞，拖满整个作业时限；设定上限后本次尝试中止并按镜像列表切换。
+  CURL_OPTIONS: "--speed-limit 1024 --speed-time 30 --max-time 1800"
   UPLOAD_ZZNAS: true
   ftp_username: ${{ secrets.FTP_USERNAME }}
   ftp_psw: ${{ secrets.FTP_PSW }}
@@ -121,6 +125,10 @@ jobs:
         sudo -E apt-get -qq clean
         sudo timedatectl set-timezone "$TZ"
         sudo chown $USER:$GROUPS $GITHUB_WORKSPACE
+        # git 拉取防挂起（源码克隆、feeds、diy 脚本内的 git clone 共用）：
+        # 传输速度低于 1KB/s 持续 30s 即中止，避免连接停滞拖死整个作业
+        git config --global http.lowSpeedLimit 1000
+        git config --global http.lowSpeedTime 30
 
     - name: Switch GCC/GXX Version
       uses: xylz0928/SwitchUbuntuGccGxxVersion@v1.0.7
@@ -164,6 +172,7 @@ jobs:
 
     - name: Download package
       id: package
+      timeout-minutes: 60
       run: |
         cd openwrt
         make defconfig
@@ -260,7 +269,7 @@ jobs:
 
     - name: Generate release tag
       id: tag
-      if: env.UPLOAD_RELEASE == 'true' && !cancelled()
+      if: env.UPLOAD_RELEASE == 'true' && steps.otafiles.outcome == 'success' && !cancelled()
       run: |
         # 日期与固件盖章同源（diy-x86-part2 modelmark 公式：TZ=Asia/Shanghai date -d +"5"hours）
         VER=$(TZ=Asia/Shanghai date -d '+5 hours' +%Y-%m-%d)
@@ -323,7 +332,7 @@ jobs:
 
     - name: Upload firmware to my NAS
       id: zz-nas
-      if: steps.organize.outputs.status == 'success' && env.UPLOAD_ZZNAS == 'true' && !cancelled()
+      if: steps.compile.outputs.status == 'success' && steps.organize.outputs.status == 'success' && env.UPLOAD_ZZNAS == 'true' && !cancelled()
       run: |
         send_dingding="curl -s \"https://oapi.dingtalk.com/robot/send?access_token=${whkey}\" -H 'Content-Type: application/json' -d '{\"msgtype\": \"markdown\",\"markdown\": {\"title\":"
         send_content1="【${model}】编译成功！正在上传固件到NAS..."
@@ -402,6 +411,15 @@ jobs:
         nowtime=`date "+%Y-%m-%d %H:%M:%S"`
         eval "$send_dingding \"${send_content2}\",\"text\":\"${nowtime} $markdown_splitline #### <font color=#92D050>${send_content2}</font>\n\n[点此链接查看](${GITHUB_WORKFLOW_URL})\"}}'"
         echo "::warning file=zz-nas.com::All Released Files Uploaded to ZZ-NAS"
+    - name: Notify build failure or cancellation
+      if: failure() || cancelled()
+      run: |
+        send_dingding="curl -s \"https://oapi.dingtalk.com/robot/send?access_token=${whkey}\" -H 'Content-Type: application/json' -d '{\"msgtype\": \"markdown\",\"markdown\": {\"title\":"
+        send_content="【${model}】编译未完成（失败或已取消），请查看运行日志"
+        markdown_splitline="\n\n---\n\n"
+        GITHUB_WORKFLOW_URL=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+        nowtime=`date "+%Y-%m-%d %H:%M:%S"`
+        eval "$send_dingding \"${send_content}\",\"text\":\"${nowtime} $markdown_splitline #### <font color=#FF0000>${send_content}</font>\n\n[点此链接查看](${GITHUB_WORKFLOW_URL})\"}}'" || true
     - name: Prune orphan tags (tag cap = 30)
       if: ${{ !cancelled() }}
       env:
