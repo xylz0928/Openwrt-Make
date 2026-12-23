@@ -49,9 +49,9 @@
 
 ```
 GitHub: https://github.com/xylz0928/Openwrt-Make/releases/download/OP_x86_Official_R2026-11-21/openwrt-x86-64-generic-squashfs-combined-efi.img.gz
-NAS 固件:   https://my.static.com/files/OpenWrt-x64.img.gz
-NAS 版本:   https://my.static.com/files/build_date_openwrt.txt
-NAS 校验:   https://my.static.com/files/OpenWrt-x64.img.gz.sha256sums
+NAS 固件:   https://my.static.com/files/x86_64/x86_Official/OpenWrt-x64.img.gz
+NAS 版本:   https://my.static.com/files/x86_64/x86_Official/build_date.txt
+NAS 校验:   https://my.static.com/files/x86_64/x86_Official/OpenWrt-x64.img.gz.sha256sums
 ```
 
 ### 2️⃣ MT7981（padavanonly immortalwrt-mt798x-6.6，360T7-108M + RAX3000M）
@@ -65,9 +65,9 @@ NAS 校验:   https://my.static.com/files/OpenWrt-x64.img.gz.sha256sums
 
 ```
 GitHub: https://github.com/xylz0928/Openwrt-Make/releases/download/OP_MT7981_R2026-11-22/immortalwrt-mediatek-filogic-qihoo_360t7_108M-squashfs-sysupgrade.bin
-NAS 固件:   https://my.static.com/files/360-t7-108M.bin
-NAS 版本:   https://my.static.com/files/build_date_mt798x.txt
-NAS 校验:   https://my.static.com/files/360-t7-108M.bin.sha256sums
+NAS 固件:   https://my.static.com/files/MT7981/360T7_108M_24.10_6.6/360-t7-108M.bin
+NAS 版本:   https://my.static.com/files/MT7981/360T7_108M_24.10_6.6/build_date.txt
+NAS 校验:   https://my.static.com/files/MT7981/360T7_108M_24.10_6.6/360-t7-108M.bin.sha256sums
 ```
 
 > 旁支：`build-openwrt-mt7981-24.10-6.6-withClash.yaml`（内置 OpenClash 版，tag
@@ -84,9 +84,9 @@ NAS 校验:   https://my.static.com/files/360-t7-108M.bin.sha256sums
 
 ```
 GitHub: https://github.com/xylz0928/Openwrt-Make/releases/download/OP_x86_LEDE_Ryyyy-mm-dd/openwrt-x86-64-generic-squashfs-combined-efi.img.gz
-NAS 固件:   https://my.static.com/files/LEDE-x64.img.gz
-NAS 版本:   https://my.static.com/files/build_date_lede.txt
-NAS 校验:   https://my.static.com/files/LEDE-x64.img.gz.sha256sums
+NAS 固件:   https://my.static.com/files/x86_64/x86_LEDE/LEDE-x64.img.gz
+NAS 版本:   https://my.static.com/files/x86_64/x86_LEDE/build_date.txt
+NAS 校验:   https://my.static.com/files/x86_64/x86_LEDE/LEDE-x64.img.gz.sha256sums
 ```
 
 > 插件在 LEDE 家族下自动接线：tag 前缀 `OP_x86_LEDE_`、行键 `x86_LEDE`、上述 NAS 两件套；

@@ -3,12 +3,10 @@
 #
 # 用法: zed-opota <check|space <bytes>|download <bytes>|progress|install|clean <target>>
 #
-# 固件源（前台用户单选，默认 Zed-Github，后台不自动切换）：
-#   Zed-Github：GitHub Release，tag=OP_x86_Official_Ryyyy-mm-dd
-#   Zed-NAS：NAS 静态站（static.z.7ze.top:20443）
-#     版本: /files/build_date_openwrt.txt  (YYYY-MM-DD)
-#     固件: /files/OpenWrt-x64.img.gz
-#     校验: /files/sha256sums （缺失则中止下载，绝不落无校验固件）
+# 固件源（前台用户单选，默认 GitHub Release，后台不自动切换）：
+#   GitHub Release：tag=OP_x86_Official_Ryyyy-mm-dd
+#   镜像回退源：分子目录布局（版本 build_date.txt 为 YYYY-MM-DD；固件与同名
+#   .sha256sums 同目录，校验缺失则中止下载，绝不落无校验固件；地址见 profile/家族表）
 #
 # 设计约束（对应需求 1.2 / 2.2 / 2.3）：
 #  - 不做任何更新缓存：check 每次实时探测两个源
@@ -146,16 +144,16 @@ profile_conf() {
 		case "$1" in
 		tag_prefix)  echo "OP_x86_Official_" ;;
 		asset)       echo "openwrt-x86-64-generic-squashfs-combined-efi.img.gz" ;;
-		static_img)  echo "https://static.z.7ze.top:20443/files/OpenWrt-x64.img.gz" ;;
-		static_ver)  echo "https://static.z.7ze.top:20443/files/build_date_openwrt.txt" ;;
+		static_img)  echo "https://static.z.7ze.top:20443/files/x86_64/x86_Official/OpenWrt-x64.img.gz" ;;
+		static_ver)  echo "https://static.z.7ze.top:20443/files/x86_64/x86_Official/build_date.txt" ;;
 		default_src) echo "github" ;;
 		esac ;;
 	360t7-108m)
 		case "$1" in
 		tag_prefix)  echo "OP_MT7981_" ;;
 		asset)       echo "immortalwrt-mediatek-filogic-qihoo_360t7_108M-squashfs-sysupgrade.bin" ;;
-		static_img)  echo "https://static.z.7ze.top:20443/files/360-t7-108M.bin" ;;
-		static_ver)  echo "https://static.z.7ze.top:20443/files/build_date_mt798x.txt" ;;
+		static_img)  echo "https://static.z.7ze.top:20443/files/MT7981/360T7_108M_24.10_6.6/360-t7-108M.bin" ;;
+		static_ver)  echo "https://static.z.7ze.top:20443/files/MT7981/360T7_108M_24.10_6.6/build_date.txt" ;;
 		# 默认源全型号统一 GitHub（与 x86 设计一致）；
 		# mt7981 日期化 tag 首次产出前，GitHub 探测会失败并提示切 Zed-NAS
 		default_src) echo "github" ;;
@@ -187,12 +185,12 @@ else
 		case "$1" in
 		lede)
 			TAG_PREFIX="OP_x86_LEDE_"
-			STATIC_VER_URL="https://static.z.7ze.top:20443/files/build_date_lede.txt"
-			STATIC_IMG_URL="https://static.z.7ze.top:20443/files/LEDE-x64.img.gz" ;;
+			STATIC_VER_URL="https://static.z.7ze.top:20443/files/x86_64/x86_LEDE/build_date.txt"
+			STATIC_IMG_URL="https://static.z.7ze.top:20443/files/x86_64/x86_LEDE/LEDE-x64.img.gz" ;;
 		*)
 			TAG_PREFIX="OP_x86_Official_"
-			STATIC_VER_URL="https://static.z.7ze.top:20443/files/build_date_openwrt.txt"
-			STATIC_IMG_URL="https://static.z.7ze.top:20443/files/OpenWrt-x64.img.gz" ;;
+			STATIC_VER_URL="https://static.z.7ze.top:20443/files/x86_64/x86_Official/build_date.txt"
+			STATIC_IMG_URL="https://static.z.7ze.top:20443/files/x86_64/x86_Official/OpenWrt-x64.img.gz" ;;
 		esac
 		STATIC_SHA_URL="${STATIC_IMG_URL}.sha256sums"
 		STATIC_ASSET=$(basename "$STATIC_IMG_URL")
