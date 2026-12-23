@@ -8,7 +8,7 @@
 # Description: Build OpenWrt using GitHub Actions
 #
 
-name: Build OpenWrt-mt7981-24.10-6.6-withClash
+name: Build MT7981-Clash
 
 on:
   repository_dispatch:

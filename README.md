@@ -42,7 +42,7 @@
 
 | 项 | 值 |
 |---|---|
-| 工作流 / 配置 | `build-openwrt-x86-opofficial.yml` / `config/MakeMenu.x86-official.config` |
+| 工作流 / 配置 | `build-openwrt-x86-official.yml` / `config/MakeMenu.x86-official.config` |
 | `last_build` 行键 | `x86_Official` |
 | Release tag 模板 | `OP_x86_Official_Ryyyy-mm-dd` |
 | GitHub 资产 | `openwrt-x86-64-generic-squashfs-combined-efi.img.gz` + `sha256sums` |
@@ -77,7 +77,7 @@ NAS 校验:   https://my.static.com/files/MT7981/360T7_108M_24.10_6.6/360-t7-108
 
 | 项 | 值 |
 |---|---|
-| 工作流 / 配置 | `build-openwrt-x86.yml` / `config/MakeMenu.x86.config` |
+| 工作流 / 配置 | `build-openwrt-x86-lede.yml` / `config/MakeMenu.x86.config` |
 | `last_build` 行键 | `x86_LEDE` |
 | Release tag 模板 | `OP_x86_LEDE_Ryyyy-mm-dd` |
 | GitHub 资产 | `openwrt-x86-64-generic-squashfs-combined-efi.img.gz`（与 Official 同名）+ `sha256sums` |
@@ -96,8 +96,8 @@ NAS 校验:   https://my.static.com/files/x86_64/x86_LEDE/LEDE-x64.img.gz.sha256
 
 | 工作流 | 源树 | 配置 | 触发 | 说明 |
 |---|---|---|---|---|
-| `build-openwrt-x86-opofficial.yml` | openwrt/openwrt @ master | `MakeMenu.x86-official.config` | 手动/事件/周五 11:10 UTC | 产线 1 |
-| `build-openwrt-x86.yml` | coolsnowwolf/lede @ master | `MakeMenu.x86.config` | 手动/事件/周五 14:10 UTC | 产线 3 |
+| `build-openwrt-x86-official.yml` | openwrt/openwrt @ master | `MakeMenu.x86-official.config` | 手动/事件/周五 11:10 UTC | 产线 1 |
+| `build-openwrt-x86-lede.yml` | coolsnowwolf/lede @ master | `MakeMenu.x86.config` | 手动/事件/周五 14:10 UTC | 产线 3 |
 | `build-openwrt-mt7981-24.10-6.6.yaml` | padavanonly immortalwrt-mt798x | `MakeMenu.mt7981.24.10.6.6.config` | 手动/事件/周五 14:00 UTC | 产线 2（双型号） |
 | `build-openwrt-mt7981-24.10-6.6-withClash.yaml` | 同上 | `…withClash.config` | 手动/事件 | OpenClash 旁支（定时已注释） |
 | `test-rsync-proxy.yml` | — | — | 手动/事件 | rsync/NAS 上传/OTA 写回验证 |
