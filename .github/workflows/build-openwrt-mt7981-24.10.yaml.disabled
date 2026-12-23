@@ -38,8 +38,8 @@ env:
   ftp_username: ${{ secrets.FTP_USERNAME }}
   ftp_psw: ${{ secrets.FTP_PSW }}
   ftp_ip: ${{ secrets.FTP_IP }}
-  TargetPath: OpenwrtImgs/mt7981/360T7_108M_24.10
-  TargetPath2: OpenwrtImgs/mt7981/RAX3000M_NAND
+  TargetPath: OpenwrtImgs/MT7981/360T7_108M_24.10
+  TargetPath2: OpenwrtImgs/MT7981/RAX3000M_NAND
   upload_file_1: immortalwrt-mediatek-mt7981-mt7981-360-t7-108M-initramfs-kernel.bin
   upload_file_2: immortalwrt-mediatek-mt7981-mt7981-360-t7-108M-squashfs-factory.bin
   upload_file_3: immortalwrt-mediatek-mt7981-mt7981-360-t7-108M-squashfs-sysupgrade.bin
