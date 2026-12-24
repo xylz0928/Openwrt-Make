@@ -128,32 +128,24 @@ sed -i "s/timestamp/Built on '$(TZ=Asia/Shanghai date +%Y-%m-%d -d +"5"hours)' b
 #sed -i 's|固件TG聊天群|作者网站首页|g' ./package/diy/autocore/files/x86/index.htm
 #sed -i 's|https://t.me/joinchat/AAAAAEpRF88NfOK5vBXGBQ|https://7ze.top|g' ./package/diy/autocore/files/x86/index.htm
 
-# Change Argon Theme
-# rm -rf ./package/lean/luci-theme-argon 
-rm -rf ./feeds/luci/themes/luci-theme-argon
-git clone https://github.com/jerrykuku/luci-theme-argon.git ./package/luci-theme-argon
-# 应用只保留主题自带的 compat/ 子包（jerrykuku 已将应用吸收进主题，openwrt 上游 feed 亦已退役该应用）；
-# feed 旧版应用 / 独立 clone 会与主题内置文件互斥（opkg check_data_file_clashes，run #119），
-# 且主题 i18n 依赖应用包（run #121），故只保留 compat 来源、清除其余两处
-rm -rf ./feeds/luci/applications/luci-app-argon-config
-rm -f ./package/feeds/luci/luci-app-argon-config
-
-# Argon Theme 18.06
-#git clone -b 18.06 https://github.com/jerrykuku/luci-theme-argon.git ./package/luci-theme-argon
-# [D′] 独立 clone 已停用：应用由主题仓 compat/ 子包提供
-# git clone https://github.com/jerrykuku/luci-app-argon-config.git ./package/luci-app-argon-config
 # Add Zargon Theme
 # git clone --depth 1 https://github.com/zzsj0928/luci-theme-zargon package/luci-theme-zargon
 
-# Add Liquid Theme
+# Add Liquid Theme（唯一内置主题）
 git clone --depth 1 https://github.com/zzsj0928/luci-theme-liquid package/luci-theme-liquid
 
-# Change default theme
-sed -i 's/bootstrap/liquid/g' feeds/luci/collections/luci/Makefile
+# 默认主题改为 liquid，且镜像不再内置任何其他主题：
+# 1) 本配置的 LuCI 由 luci-nginx 集合引入，该集合依赖 luci-theme-bootstrap
+#    （luci-light / luci-layer2 同样依赖）—— 从各 collection 依赖中移除该 token，
+#    主题依赖闭包里就只剩 liquid；
+# 2) luci-base 出厂 /etc/config/luci 的 mediaurlbase 默认 /luci-static/bootstrap，
+#    直接改写为 /luci-static/liquid，使首启默认即为 liquid
+#    （主题包自带的 etc/uci-defaults/30_luci-theme-liquid 也会兜底设置同一值）。
+#    原先的 sed 's/bootstrap/liquid/g' collections/luci/Makefile 已失效：
+#    上游该集合改依赖 luci-light 后文件内不再出现 bootstrap 字样。
+sed -i '/^[[:space:]]*+luci-theme-bootstrap[[:space:]]*\\$/d; s/[[:space:]]*+luci-theme-bootstrap//g' feeds/luci/collections/*/Makefile
+sed -i 's|/luci-static/bootstrap|/luci-static/liquid|g' feeds/luci/modules/luci-base/root/etc/config/luci
 
-# Change default BackGround img
-# rm ./package/luci-theme-argon/htdocs/luci-static/argon/img/bg1.jpg
-wget -O ./package/luci-theme-argon/htdocs/luci-static/argon/img/bg1.jpg https://github.com/xylz0928/luci-mod/raw/main/Background/MontereyDark.jpg
 # svn co https://github.com/xylz0928/luci-mod/trunk/feeds/luci/modules/luci-base/htdocs/luci-static/resources/icons ./package/lucimod
 mkdir package/lucimod
 cd package/lucimod

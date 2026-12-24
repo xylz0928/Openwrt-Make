@@ -65,14 +65,14 @@ git clone --depth 1 https://github.com/zzsj0928/luci-theme-liquid package/luci-t
 
 # 默认主题改为 liquid，且镜像不再内置任何其他主题：
 # 1) 本配置的 LuCI 由 luci-nginx 集合引入，该集合依赖 luci-theme-bootstrap
-#    （luci-light / luci-layer2 同样依赖）—— 从各 collection 的依赖行中删除它，
+#    （luci-light / luci-layer2 同样依赖）—— 从各 collection 依赖中移除该 token，
 #    主题依赖闭包里就只剩 liquid；
 # 2) luci-base 出厂 /etc/config/luci 的 mediaurlbase 默认 /luci-static/bootstrap，
 #    直接改写为 /luci-static/liquid，使首启默认即为 liquid
 #    （主题包自带的 etc/uci-defaults/30_luci-theme-liquid 也会兜底设置同一值）。
 #    原先的 sed 's/bootstrap/liquid/g' collections/luci/Makefile 已失效：
 #    上游该集合改依赖 luci-light 后文件内不再出现 bootstrap 字样。
-sed -i '/luci-theme-bootstrap/d' feeds/luci/collections/*/Makefile
+sed -i '/^[[:space:]]*+luci-theme-bootstrap[[:space:]]*\\$/d; s/[[:space:]]*+luci-theme-bootstrap//g' feeds/luci/collections/*/Makefile
 sed -i 's|/luci-static/bootstrap|/luci-static/liquid|g' feeds/luci/modules/luci-base/root/etc/config/luci
 
 # Change the default icons
@@ -318,4 +318,3 @@ fi
 grep -q '^CONFIG_PACKAGE_luci-app-zed-opota=y' .config 2>/dev/null ||
 	echo 'CONFIG_PACKAGE_luci-app-zed-opota=y' >> .config
 echo "==> $OTA_PKG 已就位"
-
