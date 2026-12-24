@@ -158,7 +158,7 @@ bash AllinOneBatch/AllinOne-official-x86.sh # Official OpenWrt x86_64
 | 基础仓库 | coolsnowwolf/lede | openwrt/openwrt |
 | 目标平台 | x86_64 | x86_64 |
 | 插件 | 完整（Passwall, Xray, SmartDNS 等） | 完整（兼容官方 feeds） |
-| Theme | Argon（v3 主题自带 compat 配置应用） | Argon |
+| Theme | Argon（v3 主题自带 compat 配置应用） | Liquid（唯一主题，出厂默认） |
 | Banner | Zed-7nian 定制 | Zed-7nian 定制 |
 
 ## 📄 许可证
