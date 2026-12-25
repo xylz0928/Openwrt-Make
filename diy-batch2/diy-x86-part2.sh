@@ -10,6 +10,30 @@
 # Description: OpenWrt DIY script part 2 (After Update feeds)
 #
 
+# BEGIN TEMP FIX: nginx-extra-depends (2026-12-26)
+# 上游 nginx 1.21.3 的 EXTRA_DEPENDS 将两个版本条件附在同一个包名后，
+# APK 会收到 nginx-ssl-util>=1.5-1<2 并拒绝打包。拆成两个独立依赖，
+# 保留 >=1.5、<2 的兼容范围；最低版本不带 opkg 的 -1 修订后缀，兼容 APK。
+# 仅改已知旧声明（含 nopcre 变体），不删除依赖，也不覆盖上游的新声明。
+# 上游修正 nginx EXTRA_DEPENDS 且 APK 打包通过后，可整体注释本 BEGIN/END 块；
+# 应在干净的 feeds 上验证，停用本段不会还原已修改的构建树。
+python3 - <<'PY_NGINX_DEPENDS' || exit 1
+from pathlib import Path
+
+path = Path('feeds/packages/net/nginx/Makefile')
+text = path.read_text()
+for package in ('nginx-ssl-util$(if $(CONFIG_NGINX_PCRE),,-nopcre)', 'nginx-ssl-util'):
+    old = f'EXTRA_DEPENDS:={package} (>=1.5-1) (<2)'
+    new = f'EXTRA_DEPENDS:={package} (>=1.5), {package} (<2)'
+    text = text.replace(old, new)
+if text != path.read_text():
+    path.write_text(text)
+    print('==> nginx: split legacy EXTRA_DEPENDS version range')
+else:
+    print('==> nginx: legacy EXTRA_DEPENDS absent; no changes')
+PY_NGINX_DEPENDS
+# END TEMP FIX: nginx-extra-depends
+
 # Change uwsgi
 mkdir package/uwsgi
 cd package/uwsgi

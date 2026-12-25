@@ -146,6 +146,52 @@ sed -i 's/ImmortalWrt/Z-ImmortalWrt/g' package/base-files/files/bin/config_gener
 # Re-enable SFE for 5.10
 # sed -i 's/@!LINUX_5_10 //g' package/lean/luci-app-sfe/Makefile
 
+# BEGIN temporary tuic-client Rust compatibility
+# 临时兼容上游 tuic-client 1.0.0：源码没有 Cargo.lock，cargo install --locked
+# 仍会重新解析依赖，可能选中要求 Rust 1.95 的 lock_api/parking_lot 系列。
+# 在 rust/host 就绪后的编译阶段，用 fallback 优先选择符合源码 rust-version（1.65.0）
+# 的依赖并生成 workspace 锁文件，再锁定构建；不更改源码声明或全局 Rust 配置。
+# 每次重新生成锁文件，避免沿用先前失败构建的不兼容依赖。fallback 不是强制版本上限，
+# 若依赖范围内没有兼容版本，仍需由编译器检查；该选项要求 Cargo >= 1.84。
+# 此处不是固定依赖版本；上游提供兼容 Cargo.lock 或等效解析修复后，可整体注释掉
+# BEGIN/END 之间的兼容块停用，并重新更新 feeds 恢复原始包 Makefile。
+python3 - <<'PY_TUIC_COMPAT' || exit 1
+from pathlib import Path
+import re
+
+package = Path('feeds/packages/net/tuic-client')
+makefile = package / 'Makefile'
+text = makefile.read_text()
+marker = '# tuic-client Rust compatibility (temporary)'
+anchor = '$(eval $(call RustBinPackage,tuic-client))'
+block = r'''# tuic-client Rust compatibility (temporary)
+CARGO_PKG_ARGS := $(filter-out --locked,$(CARGO_PKG_ARGS)) --locked
+
+define Build/Compile
+	+cd "$(PKG_BUILD_DIR)/.." && $(CARGO_PKG_VARS) cargo generate-lockfile --config 'resolver.incompatible-rust-versions="fallback"'
+	test -s "$(PKG_BUILD_DIR)/../Cargo.lock"
+	$(call Build/Compile/Cargo)
+endef
+
+'''
+if marker not in text:
+    if (not re.search(r'^PKG_VERSION\s*:=\s*1\.0\.0\s*$', text, re.M)
+            or text.count(anchor) != 1
+            or re.search(r'^(?:define\s+Build/Compile|Build/Compile\s*[:+?]?=)', text, re.M)
+            or 'include ../../lang/rust/rust-package.mk' not in text
+            or 'PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)/$(PKG_NAME)' not in text):
+        raise SystemExit('tuic-client layout changed; review temporary Rust compatibility block')
+    updated = text.replace(anchor, block + anchor)
+elif block in text:
+    updated = text
+else:
+    raise SystemExit('tuic-client compatibility block changed; review before replacing')
+
+makefile.write_text(updated)
+print('tuic-client: enabled Rust-compatible workspace lock generation')
+PY_TUIC_COMPAT
+# END temporary tuic-client Rust compatibility
+
 # Add ServerChan
 # git clone https://github.com/tty228/luci-app-serverchan.git feeds/luci/applications/luci-app-serverchan
 # git clone https://github.com/tty228/luci-app-serverchan.git package/luci-app-serverchan
