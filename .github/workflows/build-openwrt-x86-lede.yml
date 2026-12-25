@@ -18,8 +18,8 @@ on:
         description: 'SSH connection to Actions'
         required: false
         default: 'false'
-  schedule:
-    - cron: 10 14 * * 5
+  # 定时触发已移交 op-upgrade 调度器发起（GitHub schedule 曾出现时间漂移）
+  # —— 仅保留手动/事件触发
 
 env:
   REPO_URL: https://github.com/coolsnowwolf/lede
