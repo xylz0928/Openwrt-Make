@@ -392,7 +392,23 @@ git clone https://github.com/EasyTier/luci-app-easytier package/luci-app-easytie
 # git clone https://github.com/sirpdboy/luci-app-netspeedtest package/luci-app-netspeedtest
 
 # Add 360 T7 108M
-wget -O "target/linux/mediatek/dts/mt7981b-qihoo-360t7-108M.dts" "https://github.com/xylz0928/Openwrt-Make/raw/refs/heads/main/target/linux/mediatek/dts/mt7981b-qihoo-360t7-108M.dts"
+# 使用与 batch2 同一次检出的 DTS，不再重复下载浮动 main 分支。
+# GitHub raw 曾返回 503，直接 wget -O 后继续执行会留下无效 DTS，直到镜像阶段才失败。
+# 这是构建输入一致性修复，不是上游源码临时补丁；即使下载服务恢复也应保留。
+(
+    set -eu
+    dts_rel='target/linux/mediatek/dts/mt7981b-qihoo-360t7-108M.dts'
+    source_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)" || exit 1
+    source_dts="$source_root/$dts_rel"
+    if [ ! -s "$source_dts" ] ||
+        ! grep -Eq '^[[:space:]]*/dts-v1/;' "$source_dts" ||
+        ! grep -Fq '"qihoo,360t7,108M"' "$source_dts"; then
+        echo '错误：仓库中的 360T7 108M DTS 缺失或内容无效，停止构建' >&2
+        exit 1
+    fi
+    cp -- "$source_dts" "$dts_rel" || exit 1
+    cmp -s -- "$source_dts" "$dts_rel" || exit 1
+) || exit 1
 
 # 注意：不要再整份覆盖上游 filogic.mk（旧快照会引用上游已删除的 dts，
 # 例如 mt7986a-clx-s20p.dts，导致 target/linux/install 编译失败）。
