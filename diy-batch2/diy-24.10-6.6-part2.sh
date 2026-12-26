@@ -384,9 +384,22 @@ git clone https://github.com/sirpdboy/luci-app-lucky package/luci-app-lucky
 # Add Nikki
 # git clone https://github.com/nikkinikki-org/OpenWrt-nikki.git package/OpenWrt-nikki
 
-# Add EasyTier
+# Add EasyTier：该仓库同时提供 easytier 核心包与 LuCI 应用。
+# luci-app-easytier 本身不依赖 easytier 核心包，必须在 .config 中显式选择
+# CONFIG_PACKAGE_easytier=y 才会编入 easytier-core / easytier-cli。
+# 缺少核心时，首启的 easytier init 脚本会联网下载并阻塞 rcS，
+# 排在后面的 frpc 等 S99 服务因此无法启动。
 rm -rf feeds/packages/net/easytier
 git clone https://github.com/EasyTier/luci-app-easytier package/luci-app-easytier
+[ -f package/luci-app-easytier/easytier/Makefile ] || {
+	echo '错误：easytier 核心包源码缺失，停止构建' >&2
+	exit 1
+}
+grep -q '^CONFIG_PACKAGE_easytier=y' .config 2>/dev/null ||
+	echo 'CONFIG_PACKAGE_easytier=y' >> .config
+# 默认只编入 core/cli；需要 web 控制台时在配置中显式开启
+grep -q 'CONFIG_EASYTIER_INCLUDE_WEBCONSOLE' .config 2>/dev/null ||
+	echo '# CONFIG_EASYTIER_INCLUDE_WEBCONSOLE is not set' >> .config
 
 ## Add luci-app-netspeedtest
 # git clone https://github.com/sirpdboy/luci-app-netspeedtest package/luci-app-netspeedtest
